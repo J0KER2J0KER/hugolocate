@@ -1,6 +1,7 @@
 package com.j0ker2j0ker.hugolocate.client.command;
 
 import com.j0ker2j0ker.hugolocate.client.locate.BastionLocator;
+import com.j0ker2j0ker.hugolocate.client.locate.EndCityLocator;
 import com.j0ker2j0ker.hugolocate.client.locate.FortressLocator;
 import com.j0ker2j0ker.hugolocate.client.locate.LocateResult;
 import com.j0ker2j0ker.hugolocate.client.locate.MonumentLocator;
@@ -14,6 +15,7 @@ import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.Level;
 
 import java.util.List;
 import java.util.Set;
@@ -24,7 +26,7 @@ import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
 public class HugolocateCommand {
 
     private static final String[] STRUCTURES = {
-            "shipwreck", "ruinedportal", "monument", "village", "bastion", "fortress"
+            "shipwreck", "ruinedportal", "monument", "village", "bastion", "fortress", "endcity"
     };
 
     private static final Set<String> NETHER_STRUCTURES = Set.of("bastion", "fortress");
@@ -64,7 +66,7 @@ public class HugolocateCommand {
         return java.util.concurrent.CompletableFuture.completedFuture(suggestStructuresBlocking(builder));
     }
 
-   private static boolean isInNether(FabricClientCommandSource source) {
+    private static boolean isInNether(FabricClientCommandSource source) {
         return source.getLevel().dimensionType().hasCeiling();
     }
 
@@ -77,6 +79,10 @@ public class HugolocateCommand {
         }
 
         boolean inNether = isInNether(source);
+        if (key.equals("endcity") && source.getLevel().dimension() != Level.END) {
+            source.sendError(Component.literal(key + " ist eine End-Struktur, du bist aber nicht im End."));
+            return 0;
+        }
         if (NETHER_STRUCTURES.contains(key) && !inNether) {
             source.sendError(Component.literal(key + " ist eine Nether-Struktur, du bist aber nicht im Nether."));
             return 0;
@@ -100,6 +106,7 @@ public class HugolocateCommand {
             case "village" -> VillageLocator.findNearest(playerX, playerZ, 5);
             case "bastion" -> BastionLocator.findNearest(playerX, playerZ, 5);
             case "fortress" -> FortressLocator.findNearest(playerX, playerZ, 5);
+            case "endcity" -> EndCityLocator.findNearest(playerX, playerZ, 5);
             default -> List.of();
         };
 

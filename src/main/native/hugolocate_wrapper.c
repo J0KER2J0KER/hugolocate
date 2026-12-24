@@ -21,3 +21,16 @@ int hugolocate_is_viable(int mc, int structureType, long long seed, int x, int z
     applySeed(&g, dim, (uint64_t) seed);
     return isViableStructurePos(structureType, &g, x, z, 0);
 }
+
+/*
+ * Returns 0 if the End terrain at (x, z) is too low for an End City,
+ * non-zero otherwise (see isViableEndCityTerrain in finders.h).
+ */
+int hugolocate_is_viable_end_city_terrain(int mc, long long seed, int x, int z) {
+    Generator g;
+    setupGenerator(&g, mc, 0);
+    applySeed(&g, DIM_END, (uint64_t) seed);
+    SurfaceNoise sn;
+    initSurfaceNoise(&sn, DIM_END, (uint64_t) seed);
+    return isViableEndCityTerrain(&g, &sn, x, z);
+}
